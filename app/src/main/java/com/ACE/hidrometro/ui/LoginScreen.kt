@@ -17,10 +17,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,6 +46,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withLink
 import com.ACE.hidrometro.R
+import com.ACE.hidrometro.ui.theme.FlowFundo
 
 
 @Composable
@@ -57,8 +60,10 @@ fun LoginScreen(
     modifier: Modifier = Modifier
 ) {
     var senhaVisivel by rememberSaveable { mutableStateOf(false) }
+    val corFundoGeral = Color.White
     Column(modifier = modifier
         .fillMaxSize()
+        .background(corFundoGeral)
         .imePadding()
         .verticalScroll(rememberScrollState())
     ){
@@ -71,7 +76,8 @@ fun LoginScreen(
         ) {
             Text(
                 text = "Nº de identificação",
-                style = MaterialTheme.typography.labelLarge
+                style = MaterialTheme.typography.labelLarge,
+                color = Color(0xFF2C254A)
             )
             OutlinedTextField(
                 value = identificacao,
@@ -79,18 +85,24 @@ fun LoginScreen(
                 placeholder = {
                     Text(
                         text = "Ex.: MEUID023842842",
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                        color = Color.Gray
                     )
                 },
                 singleLine = true,
                 shape = RoundedCornerShape(12.dp),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = Color(0xFF2C254A),
+                    unfocusedTextColor = Color(0xFF2C254A),
+                    focusedBorderColor = Color(0xFF6C5CE7),
+                    unfocusedBorderColor = Color.Gray),
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = "Senha",
-                style = MaterialTheme.typography.labelLarge
+                style = MaterialTheme.typography.labelLarge,
+                color = Color(0xFF2C254A)
             )
             OutlinedTextField(
                 value = senha,
@@ -113,10 +125,16 @@ fun LoginScreen(
                                 if (senhaVisivel) R.drawable.ic_visibility_off
                                 else R.drawable.ic_visibility
                             ),
-                            contentDescription = if (senhaVisivel) "Ocultar senha" else "Mostrar senha"
+                            contentDescription = if (senhaVisivel) "Ocultar senha" else "Mostrar senha",
+                            tint = Color.Gray
                         )
                     }
                 },
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = Color(0xFF2C254A),
+                    unfocusedTextColor = Color(0xFF2C254A),
+                    focusedBorderColor = Color(0xFF6C5CE7),
+                    unfocusedBorderColor = Color.Gray),
                 modifier = Modifier.fillMaxWidth()
 
             )
@@ -124,13 +142,18 @@ fun LoginScreen(
             Button(
                 onClick = onEntrarClick,
                 shape = RoundedCornerShape(50),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF3E3668),
+                    contentColor = Color.White
+                ),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(52.dp)
             ){
                 Text(
                     text = "Entrar",
-                    style = MaterialTheme.typography.titleMedium
+                    style = MaterialTheme.typography.titleMedium,
+
 
                 )
             }
@@ -153,6 +176,7 @@ fun LoginScreen(
                 text = textEsqueceuAcesso,
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
+                color = Color(0xFF2C254A),
                 modifier = Modifier.fillMaxWidth()
             )
         }
@@ -165,7 +189,7 @@ private fun LoginHeader(modifier: Modifier = Modifier) {
             .fillMaxWidth()
             .height(418.dp)
             .background(
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.surfaceVariant,
                 shape = RoundedCornerShape(bottomStart = 65.dp, bottomEnd = 65.dp)
             ),
         contentAlignment = Alignment.Center
