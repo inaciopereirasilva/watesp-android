@@ -2,6 +2,7 @@ package com.ACE.hidrometro
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
@@ -19,18 +20,23 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.ACE.hidrometro.ui.theme.FlowCtrlTheme
+import com.ACE.hidrometro.model.historicoDeExemplo
+import com.ACE.hidrometro.ui.HistoricoScreen
 import com.ACE.hidrometro.ui.HomeScreen
 import com.ACE.hidrometro.ui.LoginScreen
-
+import com.ACE.hidrometro.ui.PerfilScreen
+import com.ACE.hidrometro.ui.theme.FlowCtrlTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+
+private enum class Tela { LOGIN, HOME, HISTORICO, PERFIL }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -39,16 +45,20 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             FlowCtrlTheme {
-                var telaAtual by remember { mutableStateOf("login") }
+                var telaAtual by rememberSaveable { mutableStateOf(Tela.LOGIN) }
                 var identificacao by remember { mutableStateOf("") }
                 var senha by remember { mutableStateOf("") }
-
                 var isLoading by remember { mutableStateOf(false) }
-
                 val coroutineScope = rememberCoroutineScope()
+                var meta by rememberSaveable { mutableStateOf(10.0) }
+
+                // Voltar no Histórico leva para a Home, em vez de fechar o app
+                BackHandler(enabled = telaAtual == Tela.HISTORICO || telaAtual == Tela.PERFIL) {
+                    telaAtual = Tela.HOME
+                }
 
                 when (telaAtual) {
-                    "login" -> {
+                    Tela.LOGIN -> {
                         Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                             if (isLoading) {
                                 Box(
@@ -58,10 +68,7 @@ class MainActivity : ComponentActivity() {
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-
-                                        CircularProgressIndicator(
-                                            color = Color.White
-                                        )
+                                        CircularProgressIndicator(color = Color.White)
                                         Spacer(modifier = Modifier.height(16.dp))
                                         Text(
                                             text = "Bem vindo...",
@@ -72,7 +79,6 @@ class MainActivity : ComponentActivity() {
                                     }
                                 }
                             } else {
-                                // Caso contrário, mostra a tela de login normal
                                 LoginScreen(
                                     identificacao = identificacao,
                                     senha = senha,
@@ -80,15 +86,10 @@ class MainActivity : ComponentActivity() {
                                     onSenhaChange = { senha = it },
                                     onEntrarClick = {
                                         coroutineScope.launch {
-
                                             isLoading = true
-
-                                            // Aguarda os 3 segundos
-                                            delay(2000)
-
-                                            // Desativa o carregamento e muda para a home
+                                            delay(1000)
                                             isLoading = false
-                                            telaAtual = "home"
+                                            telaAtual = Tela.HOME
                                         }
                                     },
                                     onEsqueceuAcessoClick = { },
@@ -97,11 +98,34 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                     }
-                    "home" -> {
-                        Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                            HomeScreen(modifier = Modifier.padding(innerPadding))
+
+                    Tela.HOME -> HomeScreen(
+                        metaM3 = meta,
+                        onSelecionarAba = { indice ->
+                            if (indice == 1) telaAtual = Tela.HISTORICO
+                        },
+                        onPerfilClick = { telaAtual = Tela.PERFIL }
+                    )
+
+                    Tela.PERFIL -> PerfilScreen(
+                        identificacao = identificacao,
+                        metaAtual = meta,
+                        mediaRecente = "7,3",
+                        onSalvarMeta = { meta = it },
+                        onVoltar = { telaAtual = Tela.HOME },
+                        onSair = {
+                            senha = ""
+                            identificacao = ""
+                            telaAtual = Tela.LOGIN
                         }
-                    }
+                    )
+
+                    Tela.HISTORICO -> HistoricoScreen(
+                        dados = historicoDeExemplo,
+                        onSelecionarAba = { indice ->
+                            if (indice == 0) telaAtual = Tela.HOME
+                        }
+                    )
                 }
             }
         }

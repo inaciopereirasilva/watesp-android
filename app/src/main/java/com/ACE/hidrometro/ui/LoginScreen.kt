@@ -215,7 +215,7 @@ private fun LoginHeader(modifier: Modifier = Modifier) {
             }
             Spacer(modifier = Modifier.height(16.dp))
             Text(
-                text = "FlowCtrl",
+                text = "Watesp",
                 style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onPrimary

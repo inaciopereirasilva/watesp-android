@@ -26,7 +26,7 @@ val FlowTexto = Color(0xFFFFFFFF)
     onSurface = FlowTexto,
     surfaceVariant = FlowCartao,
     onSurfaceVariant = FlowTexto,
-    outline = FlowRoxo.copy( alpha = 0.05f),
+    outline = FlowCartao,
      background = FlowFundo
 
 )

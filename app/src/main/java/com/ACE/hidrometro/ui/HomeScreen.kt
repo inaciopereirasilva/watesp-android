@@ -21,7 +21,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -71,7 +70,7 @@ private fun DashedDivider(
     }
 }
 @Composable
-private fun CartaoConsumo(
+fun CartaoConsumo(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit
 ) {
@@ -140,7 +139,7 @@ private fun ValorComUnidade(
     }
 }
 @Composable
-private fun LinhaRotuloValor(
+fun LinhaRotuloValor(
     rotulo: String,
     valor: String,
     modifier: Modifier = Modifier
@@ -287,7 +286,7 @@ private fun HomeTopBar(
                 )
             }
             Text(
-                text = "FlowCtrl",
+                text = "Watesp",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
@@ -302,7 +301,7 @@ private fun HomeTopBar(
     }
 }
 @Composable
-private fun  BarraInferior(
+fun  BarraInferior(
     selecionado: Int,
     onSelecionar: (Int) -> Unit,
     modifier: Modifier = Modifier
@@ -314,9 +313,9 @@ private fun  BarraInferior(
         ) {
         NavigationBarItem(
             selected = selecionado == 0,
-            onClick = { onSelecionar(1) },
+            onClick = { onSelecionar(0) },
             icon = {Icon(painterResource(R.drawable.ic_home),contentDescription = null)},
-            label = {Text("Home")}
+            label = {Text("Inicio")}
 
         )
         NavigationBarItem(
@@ -328,12 +327,19 @@ private fun  BarraInferior(
     }
 }
 @Composable
-fun HomeScreen(modifier: Modifier = Modifier) {
+fun HomeScreen(
+    metaM3 : Double,
+    onSelecionarAba: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    onPerfilClick: () -> Unit
+) {
+    val consumidoM3 = 7.3
+    val resumo = calcularResumoMeta(consumidoM3, metaM3)
     Scaffold(
         modifier = modifier,
-        containerColor = MaterialTheme.colorScheme.outline,
-        topBar = { HomeTopBar(onPerfilClick = {}) },
-        bottomBar = { BarraInferior(selecionado = 0, onSelecionar = {}) }
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = { HomeTopBar(onPerfilClick = onPerfilClick) },
+        bottomBar = { BarraInferior(selecionado = 0, onSelecionar = onSelecionarAba) }
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -357,15 +363,15 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                 mesComparacao = "outubro",
                 aumentou = false
 
+
             )
-            Spacer(modifier = Modifier.height(12.dp))
             CartaoMeta(
-                consumido = "7,3",
-                meta = "10",
-                progresso = 0.73f,
-                mensagem = "Faltam 2,7 m³ para atingir a meta"
+                consumido = formatarM3(consumidoM3),
+                meta = formatarM3(metaM3),
+                progresso = resumo.progresso,
+                mensagem =  resumo.mensagem
             )
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(120.dp))
             Text(
                 text = "Atualiza a cada 2 horas",
                 style = MaterialTheme.typography.bodyMedium,
@@ -379,10 +385,9 @@ fun HomeScreen(modifier: Modifier = Modifier) {
 @Composable
 private fun HomeScreenPreview() {
     FlowCtrlTheme(darkTheme =  true) {
-        HomeScreen()
+        HomeScreen (metaM3 = 10.0, onSelecionarAba = {}, onPerfilClick = {})
     }
 }
-
 
 
 
