@@ -1,6 +1,7 @@
 package com.ACE.hidrometro.ui
 
 
+import android.widget.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,6 +19,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -45,14 +47,16 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withLink
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.ACE.hidrometro.R
-import com.ACE.hidrometro.ui.theme.FlowFundo
 
 
 @Composable
 fun LoginScreen(
     identificacao: String,
     senha: String,
+    erro: String?,
     onIdentificacaoChange: (String) -> Unit,
     onSenhaChange: (String) -> Unit,
     onEntrarClick: () -> Unit,
@@ -61,18 +65,19 @@ fun LoginScreen(
 ) {
     var senhaVisivel by rememberSaveable { mutableStateOf(false) }
     val corFundoGeral = Color.White
-    Column(modifier = modifier
-        .fillMaxSize()
-        .background(corFundoGeral)
-        .imePadding()
-        .verticalScroll(rememberScrollState())
-    ){
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(corFundoGeral)
+            .imePadding()
+            .verticalScroll(rememberScrollState())
+    ) {
         LoginHeader()
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp, vertical = 48.dp),
-            verticalArrangement =  Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
                 text = "Nº de identificação",
@@ -95,7 +100,8 @@ fun LoginScreen(
                     focusedTextColor = Color(0xFF2C254A),
                     unfocusedTextColor = Color(0xFF2C254A),
                     focusedBorderColor = Color(0xFF6C5CE7),
-                    unfocusedBorderColor = Color.Gray),
+                    unfocusedBorderColor = Color.Gray
+                ),
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer(modifier = Modifier.height(8.dp))
@@ -134,11 +140,20 @@ fun LoginScreen(
                     focusedTextColor = Color(0xFF2C254A),
                     unfocusedTextColor = Color(0xFF2C254A),
                     focusedBorderColor = Color(0xFF6C5CE7),
-                    unfocusedBorderColor = Color.Gray),
+                    unfocusedBorderColor = Color.Gray
+                ),
                 modifier = Modifier.fillMaxWidth()
 
             )
+            if (erro != null){
+                Text(
+                    text = erro,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
             Spacer(modifier = Modifier.height(55.dp))
+
             Button(
                 onClick = onEntrarClick,
                 shape = RoundedCornerShape(50),
@@ -149,13 +164,13 @@ fun LoginScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(52.dp)
-            ){
+            ) {
                 Text(
                     text = "Entrar",
                     style = MaterialTheme.typography.titleMedium,
 
 
-                )
+                    )
             }
             Spacer(modifier = Modifier.height(24.dp))
             val textEsqueceuAcesso = buildAnnotatedString {
@@ -166,9 +181,9 @@ fun LoginScreen(
                         styles = TextLinkStyles(
                             style = SpanStyle(color = Color(0xFF1E90FF))
                         ),
-                        linkInteractionListener = {onEsqueceuAcessoClick()}
+                        linkInteractionListener = { onEsqueceuAcessoClick() }
                     )
-                ){
+                ) {
                     append("Clique aqui.")
                 }
             }
@@ -182,6 +197,7 @@ fun LoginScreen(
         }
     }
 }
+
 @Composable
 private fun LoginHeader(modifier: Modifier = Modifier) {
     Box(
@@ -189,7 +205,7 @@ private fun LoginHeader(modifier: Modifier = Modifier) {
             .fillMaxWidth()
             .height(418.dp)
             .background(
-                color = MaterialTheme.colorScheme.surfaceVariant,
+                color =  Color(0xFF2C254A),
                 shape = RoundedCornerShape(bottomStart = 65.dp, bottomEnd = 65.dp)
             ),
         contentAlignment = Alignment.Center
@@ -229,4 +245,41 @@ private fun LoginHeader(modifier: Modifier = Modifier) {
         }
     }
 
+}
+@Composable
+fun LoginRoute(viewModel: LoginViewModel = viewModel()){
+    val estado by viewModel.estado.collectAsStateWithLifecycle()
+    if (estado.carregando){
+        TelaBemVindo()
+    }else{
+        LoginScreen(
+            identificacao = estado.identificacao,
+            senha = estado.senha,
+            erro = estado.erro,
+            onIdentificacaoChange = viewModel::onIdentificacaoChange,
+            onSenhaChange = viewModel::onSenhaChange,
+            onEntrarClick = viewModel::entrar,
+            onEsqueceuAcessoClick = {}
+        )
+    }
+}
+@Composable
+private fun TelaBemVindo(){
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(color = Color(0xFF3E3668)),
+        contentAlignment = Alignment.Center
+    ){
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            CircularProgressIndicator(color = MaterialTheme.colorScheme.onPrimary)
+            Spacer(modifier = Modifier.height(16.dp))
+            Text(
+                text = "Bem vindo...",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onPrimary,
+                fontWeight = FontWeight.Bold
+            )
+        }
+    }
 }

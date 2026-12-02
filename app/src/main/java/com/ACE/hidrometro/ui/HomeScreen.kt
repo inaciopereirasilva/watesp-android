@@ -1,5 +1,6 @@
 package com.ACE.hidrometro.ui
 
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -30,6 +31,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,17 +43,24 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.ACE.hidrometro.ui.theme.FlowCtrlTheme
 import com.ACE.hidrometro.R
+import com.ACE.hidrometro.model.ResumoConsumo
+import java.time.YearMonth
+import kotlin.math.abs
 import kotlin.math.roundToInt
+import com.ACE.hidrometro.ui.components.TelaErro
+import com.ACE.hidrometro.ui.components.TelaCarregando
 
 
 @Composable
 private fun DashedDivider(
     thickness: androidx.compose.ui.unit.Dp = 1.dp,
     color: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f),
-    dashWidth: Float = 10f, // Comprimento de cada traço
-    dashGap: Float = 10f,  // Espaço entre os traços
+    dashWidth: Float = 10f,
+    dashGap: Float = 10f,
     modifier: Modifier = Modifier
 ) {
     androidx.compose.foundation.Canvas(
@@ -69,6 +78,7 @@ private fun DashedDivider(
         )
     }
 }
+
 @Composable
 fun CartaoConsumo(
     modifier: Modifier = Modifier,
@@ -122,12 +132,13 @@ private fun CartaoHoje(
         }
     }
 }
+
 @Composable
 private fun ValorComUnidade(
     valor: String,
     unidade: String,
     modifier: Modifier = Modifier
-){
+) {
     Row(modifier = modifier, verticalAlignment = Alignment.Bottom) {
         Text(text = valor, style = MaterialTheme.typography.displayMedium)
         Spacer(modifier = Modifier.width(4.dp))
@@ -138,12 +149,13 @@ private fun ValorComUnidade(
         )
     }
 }
+
 @Composable
 fun LinhaRotuloValor(
     rotulo: String,
     valor: String,
     modifier: Modifier = Modifier
-){
+) {
     Row(modifier = modifier) {
         Text(text = "$rotulo", style = MaterialTheme.typography.bodyMedium)
         Text(
@@ -153,6 +165,7 @@ fun LinhaRotuloValor(
         )
     }
 }
+
 @Composable
 private fun CartaoAcumulado(
     volume: String,
@@ -161,7 +174,7 @@ private fun CartaoAcumulado(
     mesComparacao: String,
     aumentou: Boolean,
     modifier: Modifier = Modifier
-){
+) {
     val cor = if (aumentou) MaterialTheme.colorScheme.error else Color(0xFF2E7D32)
     val icone = if (aumentou) R.drawable.ic_arrow_upward else R.drawable.ic_arrow_downward
     CartaoConsumo(modifier) {
@@ -199,6 +212,7 @@ private fun CartaoAcumulado(
         }
     }
 }
+
 @Composable
 private fun CartaoMeta(
     consumido: String,
@@ -206,7 +220,7 @@ private fun CartaoMeta(
     progresso: Float,
     mensagem: String,
     modifier: Modifier = Modifier
-){
+) {
     val progressoSeguro = progresso.coerceIn(0f, 1f)
 
     CartaoConsumo(modifier) {
@@ -233,7 +247,7 @@ private fun CartaoMeta(
         LinearProgressIndicator(
             gapSize = -5.dp,
             drawStopIndicator = {},
-            progress = { progressoSeguro},
+            progress = { progressoSeguro },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(8.dp)
@@ -253,7 +267,7 @@ private fun CartaoMeta(
 private fun HomeTopBar(
     onPerfilClick: () -> Unit,
     modifier: Modifier = Modifier
-){
+) {
 
     Row(
         modifier = modifier
@@ -261,15 +275,15 @@ private fun HomeTopBar(
             .background(Color(0xFF2C254A))
             .statusBarsPadding()
 
-            .padding(horizontal =24.dp, vertical = 14.dp),
+            .padding(horizontal = 24.dp, vertical = 14.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
-    ){
+    ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
 
-        ){
+        ) {
             Box(
                 modifier = Modifier
                     .size(40.dp)
@@ -278,7 +292,7 @@ private fun HomeTopBar(
                         shape = CircleShape
                     ),
                 contentAlignment = Alignment.Center
-            ){
+            ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_water_drop),
                     contentDescription = null,
@@ -300,92 +314,146 @@ private fun HomeTopBar(
         }
     }
 }
+
 @Composable
-fun  BarraInferior(
+fun BarraInferior(
     selecionado: Int,
     onSelecionar: (Int) -> Unit,
     modifier: Modifier = Modifier
-){
+) {
     NavigationBar(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,
-        tonalElevation =  0.dp
-        ) {
+        tonalElevation = 0.dp
+    ) {
         NavigationBarItem(
             selected = selecionado == 0,
             onClick = { onSelecionar(0) },
-            icon = {Icon(painterResource(R.drawable.ic_home),contentDescription = null)},
-            label = {Text("Inicio")}
+            icon = { Icon(painterResource(R.drawable.ic_home), contentDescription = null) },
+            label = { Text("Inicio") }
 
         )
         NavigationBarItem(
             selected = selecionado == 1,
-            onClick = {onSelecionar(1)},
-            icon = {Icon(painterResource(R.drawable.ic_show_chart), contentDescription = null)},
-            label = {Text("Histórico")}
+            onClick = { onSelecionar(1) },
+            icon = { Icon(painterResource(R.drawable.ic_show_chart), contentDescription = null) },
+            label = { Text("Histórico") }
         )
     }
 }
+
+@Composable
+fun HomeRoute(
+    onSelecionarAba: (Int) -> Unit,
+    onPerfilClick: () -> Unit,
+    viewModel: HomeViewModel = viewModel()
+) {
+    val estado by viewModel.estado.collectAsStateWithLifecycle()
+    HomeScreen(
+        estado = estado,
+        onTentarNovamente = viewModel::carregar,
+        onSelecionarAba = onSelecionarAba,
+        onPerfilClick = onPerfilClick
+    )
+}
+
 @Composable
 fun HomeScreen(
-    metaM3 : Double,
+    estado: HomeUiState,
+    onTentarNovamente: () -> Unit,
     onSelecionarAba: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-    onPerfilClick: () -> Unit
+    onPerfilClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    val consumidoM3 = 7.3
-    val resumo = calcularResumoMeta(consumidoM3, metaM3)
     Scaffold(
         modifier = modifier,
-        containerColor = MaterialTheme.colorScheme.background,
         topBar = { HomeTopBar(onPerfilClick = onPerfilClick) },
         bottomBar = { BarraInferior(selecionado = 0, onSelecionar = onSelecionarAba) }
     ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Spacer(modifier = Modifier.height(12.dp))
-            Text(
-                text = "Seu consumo",
-                style = MaterialTheme.typography.titleLarge
-            )
-            Spacer(modifier = Modifier.height(12.dp))
-            CartaoHoje(litros = "304", custoEstimado = "R$ 3,20")
-            CartaoAcumulado(
-                volume = "7,3",
-                totalGasto = "R$ 67,89",
-                variacao = "10%",
-                mesComparacao = "outubro",
-                aumentou = false
+        when (estado) {
+            HomeUiState.Loading -> TelaCarregando(Modifier.padding(innerPadding))
 
 
+            is HomeUiState.Error -> TelaErro(
+                estado.mensagem,
+                onTentarNovamente,
+                Modifier.padding(innerPadding)
             )
-            CartaoMeta(
-                consumido = formatarM3(consumidoM3),
-                meta = formatarM3(metaM3),
-                progresso = resumo.progresso,
-                mensagem =  resumo.mensagem
-            )
-            Spacer(modifier = Modifier.height(120.dp))
-            Text(
-                text = "Atualiza a cada 2 horas",
-                style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth()
+
+
+            is HomeUiState.Success -> HomeConteudo(
+                resumo = estado.resumo,
+                meta = estado.meta,
+                modifier = Modifier.padding(innerPadding)
             )
         }
+
     }
 }
+
+@Composable
+private fun HomeConteudo(
+    resumo: ResumoConsumo,
+    meta: Double,
+    modifier: Modifier = Modifier
+) {
+    val resumoMeta = calcularResumoMeta(resumo.volumeMesM3, meta)
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 24.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Text(text = "Seu consumo", style = MaterialTheme.typography.headlineSmall)
+        CartaoHoje(
+            litros = resumo.litrosHoje.toString(),
+            custoEstimado = formatarReais(resumo.custoHojeCentavos)
+        )
+        CartaoAcumulado(
+            volume = formatarM3(resumo.volumeMesM3),
+            totalGasto = formatarReais(resumo.totalMesCentavos),
+            variacao = "${abs(resumo.variacaoPercentual).roundToInt()}%",
+            mesComparacao = nomeDoMes(resumo.mesComparacao).lowercase(),
+            aumentou = resumo.variacaoPercentual > 0
+
+        )
+        CartaoMeta(
+            consumido = formatarM3(resumo.volumeMesM3),
+            meta = formatarM3(meta),
+            progresso = resumoMeta.progresso,
+            mensagem = resumoMeta.mensagem
+        )
+        Text(
+            text = "Atualiza a cada 2 horas",
+            style = MaterialTheme.typography.bodySmall,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
+}
+
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 private fun HomeScreenPreview() {
-    FlowCtrlTheme(darkTheme =  true) {
-        HomeScreen (metaM3 = 10.0, onSelecionarAba = {}, onPerfilClick = {})
+    FlowCtrlTheme(darkTheme = true) {
+        HomeScreen(
+            estado = HomeUiState.Success(
+                resumo = ResumoConsumo(
+                    litrosHoje = 304,
+                    custoHojeCentavos = 320,
+                    volumeMesM3 = 7.3,
+                    totalMesCentavos = 6789,
+                    variacaoPercentual = 10.0,
+                    mesComparacao = YearMonth.of(2026, 10)
+                ),
+                meta = 10.0
+            ),
+            onTentarNovamente = {},
+            onSelecionarAba = {},
+            onPerfilClick = {}
+        )
     }
 }
 
